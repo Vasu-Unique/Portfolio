@@ -86,6 +86,12 @@ if (matchMedia('(hover:none)').matches) {
 
 /* ---------- scroll-linked motion ---------- */
 const pills = $$('.pill'), steps = $$('.stairs li'), line = $('#stairline'), stairs = $('#stairs'), deck = $$('.skill');
+/* equal heights, so every skill card leaves the stack at the same moment */
+function levelDeck() {
+  const d = $('#deck'); d.style.removeProperty('--h');
+  d.style.setProperty('--h', Math.max(...deck.map(c => c.offsetHeight)) + 'px');
+}
+levelDeck(); addEventListener('resize', levelDeck); document.fonts?.ready.then(levelDeck);
 let lastY = scrollY, push = 0;
 function onScroll() {
   const vh = innerHeight; push += clamp(scrollY - lastY, -60, 60) * .0009; lastY = scrollY;
