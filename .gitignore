@@ -4,3 +4,4 @@
 *.pem
 *.key
 id_*
+.claude/
