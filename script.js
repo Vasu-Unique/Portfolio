@@ -54,10 +54,8 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8
 $$('[data-arrow]').forEach(e => e.innerHTML = arrow);
 $('#projects').innerHTML = projects.map(([k, t, d, u, w]) => `<a class="pill${w ? ' wide' : ''}" href="${BE + u}" target="_blank" rel="noopener"><img class="pic" src="${FR + pics[k]}" alt="${t} design preview" loading="lazy"><div class="cap"><div><b>${t}</b><span>${d}</span></div><i>${arrow}</i></div></a>`).join('');
 $('#folders').innerHTML = services.map(([t, a, b]) => `<a class="folder rise" href="https://www.behance.net/vasu_unique" target="_blank" rel="noopener"><div class="fold"><svg class="back" viewBox="0 0 230 177" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14A14 14 0 0 1 14 0H82C92 0 96 6 102 14S112 26 122 26H216A14 14 0 0 1 230 40V163A14 14 0 0 1 216 177H14A14 14 0 0 1 0 163Z"/></svg>${[a, b].map(k => `<img src="${FR + pics[k]}" alt="" loading="lazy">`).join('')}<div class="front"></div></div>${t}</a>`).join('');
-$('#bento').innerHTML = skills.map(([t, d], i) => {
-  const list = d.split(', ').map(x => x[0].toUpperCase() + x.slice(1));
-  return `<article class="skill s${i} rise"><h3>${t}</h3>${i ? `<p>${d[0].toUpperCase() + d.slice(1)}</p>` : `<ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`}</article>`;
-}).join('');
+$('#deck').style.setProperty('--n', skills.length);
+$('#deck').innerHTML = skills.map(([t, d], i) => `<article class="skill" style="--i:${i}"><h3>${t}</h3><ul>${d.split(', ').map(x => `<li>${x === 'n8n' ? x : x[0].toUpperCase() + x.slice(1)}</li>`).join(' ')}</ul></article>`).join('');
 { const row = [...tools, ...tools].map(t => `<span>${t}</span>`).join(''); $('#ticker').innerHTML = row + row.replaceAll('<span', '<span aria-hidden="true"'); }
 
 /* ---------- text splitting ---------- */
@@ -87,7 +85,7 @@ if (matchMedia('(hover:none)').matches) {
 }
 
 /* ---------- scroll-linked motion ---------- */
-const pills = $$('.pill'), steps = $$('.stairs li'), line = $('#stairline'), stairs = $('#stairs');
+const pills = $$('.pill'), steps = $$('.stairs li'), line = $('#stairline'), stairs = $('#stairs'), deck = $$('.skill');
 let lastY = scrollY, push = 0;
 function onScroll() {
   const vh = innerHeight; push += clamp(scrollY - lastY, -60, 60) * .0009; lastY = scrollY;
@@ -95,6 +93,9 @@ function onScroll() {
   const l = lit.getBoundingClientRect(), p = clamp((vh * .88 - l.top) / (vh * .3 + l.height), 0, 1) * (litWords.length + 5);
   litWords.forEach((w, i) => w.style.setProperty('--p', clamp((p - i) / 5, 0, 1)));
   pills.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -100 && r.top < vh + 100) el.style.setProperty('--y', (clamp((r.top + r.height / 2 - vh / 2) / vh, -1, 1) * -6).toFixed(2) + '%'); });
+  /* each skill card shrinks a little for every card that lands on top of it */
+  const gaps = deck.map(c => clamp(1 - (c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).top)) / c.offsetHeight, 0, 1));
+  deck.forEach((c, i) => { c.style.transform = `scale(${1 - .018 * gaps.slice(i + 1).reduce((a, b) => a + b, 0)})`; });
   const s = stairs.getBoundingClientRect(), q = clamp((vh * .85 - s.top) / (vh * .55), 0, 1);
   line.style.clipPath = ''; line.parentNode.style.clipPath = `inset(-20px ${100 - q * 100}% -20px -20px)`;
   steps.forEach((li, i) => li.style.setProperty('--on', innerWidth <= 900 || q >= i / 4 + .01 ? 1 : 0));
