@@ -32,6 +32,9 @@ const skills = [
   ['Domains', 'SaaS, fintech, e-commerce, enterprise, recruitment, marketplaces'],
 ];
 const tools = ['Figma', 'Framer', 'ProtoPie', 'Photoshop', 'Illustrator', 'Premiere Pro', 'Claude', 'ChatGPT', 'Lovable', 'n8n', 'React', 'HTML and CSS'];
+/* the pills that drop into the blue panel; phones show the first 14 */
+const dropWords = ['User research', 'Prototyping', 'Design systems', 'Figma', 'Claude', 'UX strategy', 'React', 'Framer', 'Usability testing', 'n8n', 'Logo design', 'Photoshop', 'ChatGPT', 'ProtoPie',
+  'Wireframing', 'Illustrator', 'Brand identity', 'Lovable', 'HTML', 'CSS', 'Python', 'User flows', 'Gemini', 'Premiere Pro'];
 const RYH = ['UI/UX Designer', 'Rank You Higher, full time'];
 const years = {
   2026: [['Independent products', 'October 2026 to now', 'Designing and building Turf Umpire, BarberQ and a gym management app with AI-assisted development.'],
@@ -54,8 +57,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8
 $$('[data-arrow]').forEach(e => e.innerHTML = arrow);
 $('#projects').innerHTML = projects.map(([k, t, d, u, w]) => `<a class="pill${w ? ' wide' : ''}" href="${BE + u}" target="_blank" rel="noopener"><img class="pic" src="${FR + pics[k]}" alt="${t} design preview" loading="lazy"><div class="cap"><div><b>${t}</b><span>${d}</span></div><i>${arrow}</i></div></a>`).join('');
 $('#folders').innerHTML = services.map(([t, a, b]) => `<a class="folder rise" href="https://www.behance.net/vasu_unique" target="_blank" rel="noopener"><div class="fold"><svg class="back" viewBox="0 0 230 177" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14A14 14 0 0 1 14 0H82C92 0 96 6 102 14S112 26 122 26H216A14 14 0 0 1 230 40V163A14 14 0 0 1 216 177H14A14 14 0 0 1 0 163Z"/></svg>${[a, b].map(k => `<img src="${FR + pics[k]}" alt="" loading="lazy">`).join('')}<div class="front"></div></div>${t}</a>`).join('');
-$('#deck').style.setProperty('--n', skills.length);
-$('#deck').innerHTML = skills.map(([t, d], i) => `<article class="skill" style="--i:${i}"><h3>${t}</h3><ul>${d.split(', ').map(x => `<li>${x === 'n8n' ? x : x[0].toUpperCase() + x.slice(1)}</li>`).join(' ')}</ul></article>`).join('');
+$('#skillList').innerHTML = skills.map(([t, d]) => `<div><dt>${t}</dt><dd>${d.startsWith('n8n') ? d : d[0].toUpperCase() + d.slice(1)}</dd></div>`).join('');
 { const row = [...tools, ...tools].map(t => `<span>${t}</span>`).join(''); $('#ticker').innerHTML = row + row.replaceAll('<span', '<span aria-hidden="true"'); }
 
 /* ---------- text splitting ---------- */
@@ -85,13 +87,7 @@ if (matchMedia('(hover:none)').matches) {
 }
 
 /* ---------- scroll-linked motion ---------- */
-const pills = $$('.pill'), steps = $$('.stairs li'), line = $('#stairline'), stairs = $('#stairs'), deck = $$('.skill');
-/* equal heights, so every skill card leaves the stack at the same moment */
-function levelDeck() {
-  const d = $('#deck'); d.style.removeProperty('--h');
-  d.style.setProperty('--h', Math.max(...deck.map(c => c.offsetHeight)) + 'px');
-}
-levelDeck(); addEventListener('resize', levelDeck); document.fonts?.ready.then(levelDeck);
+const pills = $$('.pill'), steps = $$('.stairs li'), line = $('#stairline'), stairs = $('#stairs');
 let lastY = scrollY, push = 0;
 function onScroll() {
   const vh = innerHeight; push += clamp(scrollY - lastY, -60, 60) * .0009; lastY = scrollY;
@@ -99,9 +95,6 @@ function onScroll() {
   const l = lit.getBoundingClientRect(), p = clamp((vh * .88 - l.top) / (vh * .3 + l.height), 0, 1) * (litWords.length + 5);
   litWords.forEach((w, i) => w.style.setProperty('--p', clamp((p - i) / 5, 0, 1)));
   pills.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -100 && r.top < vh + 100) el.style.setProperty('--y', (clamp((r.top + r.height / 2 - vh / 2) / vh, -1, 1) * -6).toFixed(2) + '%'); });
-  /* each skill card shrinks a little for every card that lands on top of it */
-  const gaps = deck.map(c => clamp(1 - (c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).top)) / c.offsetHeight, 0, 1));
-  deck.forEach((c, i) => { c.style.transform = `scale(${1 - .018 * gaps.slice(i + 1).reduce((a, b) => a + b, 0)})`; });
   const s = stairs.getBoundingClientRect(), q = clamp((vh * .85 - s.top) / (vh * .55), 0, 1);
   line.style.clipPath = ''; line.parentNode.style.clipPath = `inset(-20px ${100 - q * 100}% -20px -20px)`;
   steps.forEach((li, i) => li.style.setProperty('--on', innerWidth <= 900 || q >= i / 4 + .01 ? 1 : 0));
@@ -130,6 +123,56 @@ if (!calm) {
   addEventListener('pointerup', drop_); addEventListener('pointercancel', drop_);
   b.addEventListener('dragstart', e => e.preventDefault());
   b.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
+}
+
+/* ---------- falling skill pills (Matter.js) ---------- */
+{
+  const pit = $('#pit');
+  let engine, items = [], grab = null, visible = false, last = 0, width = 0;
+  const fill = () => { pit.innerHTML = dropWords.slice(0, innerWidth < 600 ? 14 : dropWords.length).map(w => `<span>${w}</span>`).join(''); };
+  const build = () => {
+    const { Engine, Bodies, Composite } = Matter;
+    fill(); pit.classList.add('live'); grab = null;
+    width = pit.clientWidth; const h = pit.clientHeight, fixed = { isStatic: true };
+    engine = Engine.create();
+    Composite.add(engine.world, [Bodies.rectangle(width / 2, h + 100, width * 3, 200, fixed), Bodies.rectangle(-100, -h * 2, 200, h * 8, fixed), Bodies.rectangle(width + 100, -h * 2, 200, h * 8, fixed)]);
+    items = $$('span', pit).map((el, i) => {
+      const w = el.offsetWidth, t = el.offsetHeight, x = w / 2 + 8 + (i * .37 % 1) * Math.max(0, width - w - 16);
+      const body = Bodies.rectangle(x, -50 - i * 62, w, t, { chamfer: { radius: t / 2 - 1 }, restitution: .35, friction: .3, angle: (i % 5 - 2) * .14 });
+      Composite.add(engine.world, body);
+      return { el, body, w, t };
+    });
+  };
+  const step = now => {
+    if (!visible) return;
+    /* follow real time in small steps, so slow devices drop frames instead of slowing down */
+    for (let left = clamp(now - last, 4, 250); left > .5; left -= 16) Matter.Engine.update(engine, Math.min(left, 16));
+    last = now;
+    items.forEach(({ el, body, w, t }) => { el.style.transform = `translate(${body.position.x - w / 2}px,${body.position.y - t / 2}px) rotate(${body.angle}rad)`; });
+    requestAnimationFrame(step);
+  };
+  const at = e => { const b = pit.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  const release = () => { if (grab) Matter.Composite.remove(engine.world, grab); grab = null; pit.classList.remove('drag'); };
+  const start = () => {
+    build();
+    pit.addEventListener('pointerdown', e => {
+      const p = at(e), body = Matter.Query.point(items.map(i => i.body), p)[0]; if (!body) return;
+      release();
+      grab = Matter.Constraint.create({ pointA: p, bodyB: body, pointB: { x: p.x - body.position.x, y: p.y - body.position.y }, length: 0, stiffness: .15, damping: .1 });
+      Matter.Composite.add(engine.world, grab); pit.classList.add('drag');
+    });
+    addEventListener('pointermove', e => { if (grab) grab.pointA = at(e); });
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    addEventListener('resize', () => { if (Math.abs(pit.clientWidth - width) > 2) build(); });
+    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { last = performance.now(); requestAnimationFrame(step); } }, { threshold: .25 }).observe(pit);
+  };
+  fill(); /* tidy rows of pills, kept if motion is off or the library cannot load */
+  if (!calm) {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';
+    s.onload = () => document.fonts.ready.then(start);
+    document.head.append(s);
+  }
 }
 
 /* ---------- app sketches ---------- */
