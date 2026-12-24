@@ -14,12 +14,12 @@ const pics = {
   hospital: 'f4gIzB3HOjlwIWzykSxgsloqBk.png?width=1200&height=880',
 };
 const projects = [
-  ['orbit', 'Orbit Pay', 'Fast, secure global payments app', '252143213/Orbit-Pay-Global-Payment-App-UXUI-Case-Study', 1],
-  ['regen', 'ReGenF', 'Buy, sell and donate pre-owned items', '244751461/ReGenF-Landing-Page-UIUX-Design'],
-  ['athulyam', 'La Athulyam', 'Simple, fast and secure food shopping', '226005251/La-Athulyam-Landing-Page-UI-UX-Design'],
-  ['ryh', 'Rank You Higher', 'Digital marketing website', '199554339/Digital-Marketing-Website-UXUI-Design', 1],
-  ['school', 'School campaigns', 'Admissions, events and achievements', '214574127/Social-Media-Ad-Posters'],
-  ['hospital', 'Hospital campaigns', 'Creative healthcare marketing', '202785641/Social-Media-Creative-Posters'],
+  ['orbit', 'Orbit Pay', 'Global payments app', '252143213/Orbit-Pay-Global-Payment-App-UXUI-Case-Study', 1],
+  ['regen', 'ReGenF', 'Second-hand marketplace', '244751461/ReGenF-Landing-Page-UIUX-Design'],
+  ['athulyam', 'La Athulyam', 'Food e-commerce website', '226005251/La-Athulyam-Landing-Page-UI-UX-Design'],
+  ['ryh', 'Rank You Higher', 'Digital marketing website', '199554339/Digital-Marketing-Website-UXUI-Design'],
+  ['school', 'School campaigns', 'Social media posters', '214574127/Social-Media-Ad-Posters'],
+  ['hospital', 'Hospital campaigns', 'Healthcare posters', '202785641/Social-Media-Creative-Posters'],
 ];
 const services = [['Website design', 'ryh', 'athulyam'], ['App design', 'athulyam', 'orbit'], ['Ad posters', 'hospital', 'school'],
   ['Branding', 'school', 'regen'], ['Product design', 'regen', 'orbit'], ['Logos', 'orbit', 'regen']];
@@ -55,7 +55,7 @@ const quotes = [
 /* ---------- render ---------- */
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>'.repeat(2);
 $$('[data-arrow]').forEach(e => e.innerHTML = arrow);
-$('#projects').innerHTML = projects.map(([k, t, d, u, w]) => `<a class="pill${w ? ' wide' : ''}" href="${BE + u}" target="_blank" rel="noopener"><img class="pic" src="${FR + pics[k]}" alt="${t} design preview" loading="lazy"><div class="cap"><div><b>${t}</b><span>${d}</span></div><i>${arrow}</i></div></a>`).join('');
+$('#projects').innerHTML = projects.map(([k, t, d, u, w]) => `<a class="pill${w ? ' big' : ''}" href="${BE + u}" target="_blank" rel="noopener"><img class="pic" src="${FR + pics[k]}" alt="${t} design preview" loading="lazy"><div class="cap"><div><b>${t}</b><span>${d}</span></div><i>${arrow}</i></div></a>`).join('');
 $('#folders').innerHTML = services.map(([t, a, b]) => `<a class="folder rise" href="https://www.behance.net/vasu_unique" target="_blank" rel="noopener"><div class="fold"><svg class="back" viewBox="0 0 230 177" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14A14 14 0 0 1 14 0H82C92 0 96 6 102 14S112 26 122 26H216A14 14 0 0 1 230 40V163A14 14 0 0 1 216 177H14A14 14 0 0 1 0 163Z"/></svg>${[a, b].map(k => `<img src="${FR + pics[k]}" alt="" loading="lazy">`).join('')}<div class="front"></div></div>${t}</a>`).join('');
 $('#skillList').innerHTML = skills.map(([t, d]) => `<div><dt>${t}</dt><dd>${d.startsWith('n8n') ? d : d[0].toUpperCase() + d.slice(1)}</dd></div>`).join('');
 { const row = [...tools, ...tools].map(t => `<span>${t}</span>`).join(''); $('#ticker').innerHTML = row + row.replaceAll('<span', '<span aria-hidden="true"'); }
