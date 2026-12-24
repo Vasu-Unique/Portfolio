@@ -28,8 +28,7 @@ const skills = [
   ['Design tools', 'Figma, FigJam, Framer, ProtoPie, Photoshop, Illustrator, Premiere Pro, Miro, Zeplin'],
   ['AI and automation', 'ChatGPT, Claude, Gemini, Lovable, Figma AI, Figma Make, Midjourney, n8n'],
   ['Development', 'HTML, CSS, React, Java, Python, SQL, Git, GitHub, VS Code, Docker, Power BI'],
-  ['Creative and branding', 'Visual design, brand identity, logo design, marketing creatives, video editing'],
-  ['Product launch', 'Google Play Store assets, app listing design'],
+  ['Creative and launch', 'Visual design, brand identity, logo design, marketing creatives, video editing, Google Play Store assets, app listing design'],
   ['Domains', 'SaaS, fintech, e-commerce, enterprise, recruitment, marketplaces'],
 ];
 const tools = ['Figma', 'Framer', 'ProtoPie', 'Photoshop', 'Illustrator', 'Premiere Pro', 'Claude', 'ChatGPT', 'Lovable', 'n8n', 'React', 'HTML and CSS'];
@@ -55,8 +54,9 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8
 $$('[data-arrow]').forEach(e => e.innerHTML = arrow);
 $('#projects').innerHTML = projects.map(([k, t, d, u, w]) => `<a class="pill${w ? ' wide' : ''}" href="${BE + u}" target="_blank" rel="noopener"><img class="pic" src="${FR + pics[k]}" alt="${t} design preview" loading="lazy"><div class="cap"><div><b>${t}</b><span>${d}</span></div><i>${arrow}</i></div></a>`).join('');
 $('#folders').innerHTML = services.map(([t, a, b]) => `<a class="folder rise" href="https://www.behance.net/vasu_unique" target="_blank" rel="noopener"><div class="fold"><svg class="back" viewBox="0 0 230 177" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14A14 14 0 0 1 14 0H82C92 0 96 6 102 14S112 26 122 26H216A14 14 0 0 1 230 40V163A14 14 0 0 1 216 177H14A14 14 0 0 1 0 163Z"/></svg>${[a, b].map(k => `<img src="${FR + pics[k]}" alt="" loading="lazy">`).join('')}<div class="front"></div></div>${t}</a>`).join('');
-$('#acc').innerHTML = skills.map(([t, d], i) => `<div><button type="button" id="sk${i}" aria-controls="sp${i}" aria-expanded="${!i}">${t}</button><div class="pane" id="sp${i}" role="region" aria-labelledby="sk${i}"><p>${d}</p></div></div>`).join('');
-$('#acc').onclick = e => { const b = e.target.closest('button'); if (!b) return; const o = b.ariaExpanded === 'true'; $$('button', $('#acc')).forEach(x => x.setAttribute('aria-expanded', x === b && !o)); };
+$('#acc').style.setProperty('--n', skills.length);
+$('#acc').innerHTML = skills.map(([t, d], i) => `<div><button type="button" id="sk${i}" aria-controls="sp${i}" aria-expanded="${!i}">${t}</button><div class="pane" id="sp${i}" role="region" aria-labelledby="sk${i}"><ul>${d.split(', ').map((x, k) => `<li style="--k:${k}">${x[0].toUpperCase() + x.slice(1)}</li>`).join('')}</ul></div></div>`).join('');
+$('#acc').onclick = e => { const b = e.target.closest('button'); if (b) $$('button', $('#acc')).forEach(x => x.setAttribute('aria-expanded', x === b)); };
 { const row = [...tools, ...tools].map(t => `<span>${t}</span>`).join(''); $('#ticker').innerHTML = row + row.replaceAll('<span', '<span aria-hidden="true"'); }
 
 /* ---------- text splitting ---------- */
