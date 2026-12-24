@@ -152,7 +152,14 @@ if (!calm) {
     requestAnimationFrame(step);
   };
   const at = e => { const b = pit.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-  const release = () => { if (grab) Matter.Composite.remove(engine.world, grab); grab = null; pit.classList.remove('drag'); };
+  const release = () => {
+    if (grab) {
+      const b = grab.bodyB, v = Math.hypot(b.velocity.x, b.velocity.y), max = 13; /* a throw stays inside the panel */
+      if (v > max) Matter.Body.setVelocity(b, { x: b.velocity.x * max / v, y: b.velocity.y * max / v });
+      Matter.Composite.remove(engine.world, grab);
+    }
+    grab = null; pit.classList.remove('drag');
+  };
   const start = () => {
     build();
     pit.addEventListener('pointerdown', e => {
