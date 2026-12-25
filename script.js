@@ -101,6 +101,17 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
+/* ---------- about: opened by "More details", the menu link, or #about ---------- */
+{
+  const more = $('#more'), btn = $('#moreBtn'), how = { behavior: calm ? 'auto' : 'smooth' };
+  const set = open => { more.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Hide details' : 'More details'; };
+  const show = () => { set(true); scrollTo({ top: more.getBoundingClientRect().top + scrollY, ...how }); };
+  btn.onclick = () => more.classList.contains('open') ? set(false) : show();
+  $('#lessBtn').onclick = () => { set(false); btn.focus({ preventScroll: true }); btn.scrollIntoView({ block: 'center', ...how }); };
+  $$('a[href="#about"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(); }));
+  if (location.hash === '#about') show();
+}
+
 /* ---------- badge: a damped pendulum you can grab ---------- */
 if (!calm) {
   const b = $('#badge'); let a = .24, v = 0, drop = -420, dv = 0, held = null, last = performance.now(), live = true;
